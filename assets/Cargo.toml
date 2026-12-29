@@ -1,0 +1,26 @@
+[package]
+name = "rs3-assets"
+version = "0.1.0"
+edition = "2024"
+description = "Serves RuneScape 3 maps, characters and textures to the web viewer"
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crc32fast = "1"
+brotli = "8"
+half = "2"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+meshopt = "0.7"
+rayon = "1"
+rustc-hash = "2"
+runescape-cache-studio = { path = "studio" }
+serde_json = "1"
+tiny_http = "0.12"
+
+[profile.release]
+strip = true
+
+[workspace]
+exclude = ["studio"]

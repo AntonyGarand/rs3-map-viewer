@@ -1,0 +1,3 @@
+# The patch only applies with these line endings, on Windows as well.
+* text=auto eol=lf
+*.patch -text
