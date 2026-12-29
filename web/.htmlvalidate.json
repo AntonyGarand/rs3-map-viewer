@@ -1,0 +1,31 @@
+{
+  "root": true,
+  "extends": ["html-validate:recommended", "html-validate:document", "html-validate:a11y"],
+  "rules": {
+    "doctype-style": [
+      "error",
+      {
+        "style": "lowercase"
+      }
+    ],
+    "heading-level": [
+      "error",
+      {
+        "allowMultipleH1": true
+      }
+    ],
+    "require-sri": [
+      "error",
+      {
+        "target": "crossorigin"
+      }
+    ],
+    "void-style": [
+      "error",
+      {
+        "style": "selfclose"
+      }
+    ],
+    "wcag/h32": "off"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "sortImports": {
+    "groups": ["builtin", "external", ["parent", "sibling", "index"]],
+    "newlinesBetween": true
+  },
+  "sortPackageJson": false,
+  "overrides": [{ "files": ["*.html"], "options": { "printWidth": 160 } }],
+  "ignorePatterns": ["dist", "dist-map", "public", "test/demo.json", "package-lock.json"]
+}

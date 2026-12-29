@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": [
+    "src/map/main.ts!",
+    "src/replay/main.ts!",
+    "src/world/loader.worker.ts!",
+    "scripts/{host,publish}.ts",
+    "test/{browser,live}.ts"
+  ],
+  "project": ["src/**/*.ts!", "scripts/**/*.ts", "test/**/*.ts", "*.config.ts"]
+}

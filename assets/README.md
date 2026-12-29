@@ -23,7 +23,7 @@ looks at it, in about a second, and is then kept in `store/made/`.
 | --- | --- |
 | `--ahead` | Make the whole world in the background |
 | `--all` | Make the whole world and stop |
-| `--room 20` | Gigabytes for finished files; map squares are deleted first, the oldest first |
+| `--room 20` | Gigabytes for finished files, also those of older game versions; map squares are deleted first, the oldest first |
 | `--live` | Get files that changed since from Jagex |
 | `--hours 24` | Stop after a day, so that a restart picks up a game update |
 | `--make square/50_50` | Make one file and stop |
@@ -37,20 +37,20 @@ for, under the same names, so any file host can serve it. That is about 34,000
 files and 4.2 GB. A first visit downloads some 40 MB on a computer and 16 MB on
 a phone.
 
-`web/host.js` puts it on Cloudflare R2, together with the page:
+`web/scripts/host.ts` puts it on Cloudflare R2, together with the page:
 
 ```bash
 cd ../web
-node host.js setup   # once: bucket, address and cache rules
-node host.js         # uploads what is not there yet, and the page last
-node host.js clean   # deletes older versions of the world
+node scripts/host.ts setup   # once: bucket, address and cache rules
+node scripts/host.ts         # uploads what is not there yet, and the page last
+node scripts/host.ts clean   # deletes older versions of the world
 ```
 
 The top of that file shows the settings it needs. Everything is cached for a
 year, except the page itself, which names the version of the world to use.
 Visitors with an old page keep the old world until `clean`.
 
-After a game update: `--all`, then `node host.js`, and `clean` a day later.
+After a game update: `--all`, then `node scripts/host.ts`, and `clean` a day later.
 
 On another host, the files need these headers, and HTTPS, as browsers accept
 Brotli only over that:
@@ -59,7 +59,7 @@ Brotli only over that:
 - `Content-Encoding: br` for all but `texture/`, `sky/` and `map/`.
 
 The replay viewer also asks for `npc/`, the NPCs with all their animations,
-which `--all` does not make. `host.js` therefore leaves that viewer out.
+which `--all` does not make. `host.ts` therefore leaves that viewer out.
 
 ## What it serves
 

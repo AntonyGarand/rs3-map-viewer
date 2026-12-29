@@ -18,7 +18,7 @@ Fly through the whole world of RuneScape 3 in your browser:
 | Folder | What it is |
 | --- | --- |
 | [`assets/`](assets/README.md) | A Rust program that reads the files of the game client and makes small files for the browser: one for each map square, NPC and texture |
-| [`web/`](web/README.md) | The page and its WebGL 2 engine, in plain JavaScript |
+| [`web/`](web/README.md) | The page and its WebGL 2 engine, in TypeScript |
 
 The whole world is about 34,000 files and 4.2 GB. They are made once for each
 version of the game and served as they are, so the site needs no server
@@ -30,7 +30,7 @@ half as large.
 
 ## Run it
 
-You need Rust, Git, Node.js and an installed RuneScape client, whose files are
+You need Rust, Git, Node.js 24 or newer and an installed RuneScape client, whose files are
 only read. The repository holds no game files.
 
 ```bash

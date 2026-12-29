@@ -1,0 +1,10 @@
+{
+  // Each part of the project runs somewhere else, so each has its own settings.
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.page.json" },
+    { "path": "./tsconfig.worker.json" },
+    { "path": "./tsconfig.scripts.json" },
+    { "path": "./tsconfig.test.json" }
+  ]
+}

@@ -1,76 +1,128 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#12161c">
-  <meta name="description" content="Fly through the world of RuneScape 3 in your browser.">
-  <title>RuneScape 3 map viewer</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2312161c'/><path d='M8 2a4 4 0 0 1 4 4c0 3-4 8-4 8S4 9 4 6a4 4 0 0 1 4-4z' fill='%23e8b64c'/></svg>">
-  <link rel="stylesheet" href="./src/map/style.css">
-</head>
-<body>
-  <main>
-    <h1 class="hidden">RuneScape 3 map viewer</h1>
-    <canvas id="canvas" tabindex="0" aria-label="3D view of the world. Fly with W, A, S and D, turn with Q and E, go up with R and down with F."></canvas>
-    <div id="labels" aria-hidden="true"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#12161c" />
+    <meta name="description" content="Fly through the world of RuneScape 3 in your browser." />
+    <title>RuneScape 3 map viewer</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2312161c'/><path d='M8 2a4 4 0 0 1 4 4c0 3-4 8-4 8S4 9 4 6a4 4 0 0 1 4-4z' fill='%23e8b64c'/></svg>"
+    />
+    <link rel="stylesheet" href="./src/map/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1 class="hidden">RuneScape 3 map viewer</h1>
+      <canvas id="canvas" tabindex="0" aria-label="3D view of the world. Fly with W, A, S and D, turn with Q and E, go up with R and down with F."></canvas>
+      <div id="labels" aria-hidden="true"></div>
 
-    <div class="bar" role="group" aria-label="Map">
-      <button id="open-search" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><span>Search</span></button>
-      <button id="open-map" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4 6 2l4 2 4.500-2v10L10 14l-4-2-4.500 2zM6 2v10M10 4v10"/></svg><span>World map</span></button>
-      <button id="open-options" type="button" popovertarget="options"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.500 4.500h7m4 0h2M1.500 11.500h2m4 0h7"/><circle cx="10.500" cy="4.500" r="2"/><circle cx="5.500" cy="11.500" r="2"/></svg><span>Options</span></button>
-      <button id="copy" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.500 9.500a3 3 0 0 0 4.200 0l2.400-2.400a3 3 0 0 0-4.200-4.200l-.9.900M9.500 6.500a3 3 0 0 0-4.200 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.900"/></svg><span>Copy link</span></button>
-    </div>
-    <button id="north" type="button" aria-label="Look north"><svg id="compass" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4 10H8z" fill="#ff6b5e"/><path d="M12 22l4-10H8z" fill="#dfe5ec"/></svg></button>
+      <div class="bar" role="group" aria-label="Map">
+        <button id="open-search" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" />
+            <path d="M10.5 10.5 14 14" /></svg
+          ><span>Search</span>
+        </button>
+        <button id="open-map" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4 6 2l4 2 4.500-2v10L10 14l-4-2-4.500 2zM6 2v10M10 4v10" /></svg><span>World map</span>
+        </button>
+        <button id="open-options" type="button" popovertarget="options">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M1.500 4.500h7m4 0h2M1.500 11.500h2m4 0h7" />
+            <circle cx="10.500" cy="4.500" r="2" />
+            <circle cx="5.500" cy="11.500" r="2" /></svg
+          ><span>Options</span>
+        </button>
+        <button id="copy" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M6.500 9.500a3 3 0 0 0 4.200 0l2.400-2.400a3 3 0 0 0-4.200-4.200l-.9.900M9.500 6.500a3 3 0 0 0-4.200 0L2.900 8.900a3 3 0 0 0 4.200 4.200l.9-.900"
+            /></svg
+          ><span>Copy link</span>
+        </button>
+      </div>
+      <button id="north" type="button" aria-label="Look north">
+        <svg id="compass" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2l4 10H8z" fill="#ff6b5e" />
+          <path d="M12 22l4-10H8z" fill="#dfe5ec" />
+        </svg>
+      </button>
 
-    <div id="options" popover aria-label="Options">
-      <label for="floor">Show</label>
-      <select id="floor"><option value="3">All floors and roofs</option><option value="2">Up to the second floor</option><option value="1">Up to the first floor</option><option value="0">Ground floor only</option></select>
-      <label for="distance">View distance <output id="distance-value"></output></label>
-      <input id="distance" type="range" min="64" max="448" step="32" value="192">
-      <label for="detail">Fine detail</label>
-      <select id="detail"><option value="low">Only nearby</option><option value="middle">Medium</option><option value="high">Far (fast computers)</option></select>
-      <label class="check"><input id="people" type="checkbox" checked> People and monsters</label>
-      <label class="check"><input id="names" type="checkbox" checked> Their names</label>
-      <p class="mouse"><b>Drag</b> to look around, <b>right-drag</b> to move, <b>scroll</b> to fly ahead, <b>click</b> to see what something is. Keys: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> fly, <kbd>Q</kbd> <kbd>E</kbd> turn, <kbd>R</kbd> <kbd>F</kbd> up and down, <kbd>Shift</kbd> faster, <kbd>/</kbd> search, <kbd>M</kbd> world map.</p>
-      <p class="touch"><b>Drag</b> to move, <b>pinch</b> to fly closer, <b>twist</b> two fingers to turn, slide two fingers <b>up or down</b> to tilt, <b>tap</b> to see what something is.</p>
-      <p class="credits">The world, people and textures belong to Jagex, who did not make this page. Read with <a href="https://github.com/MrGoodGuy2144/runescape-cache-studio">RuneScape Cache Studio</a>. Most NPC places come from the <a href="https://runescape.wiki/">RuneScape Wiki</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>).</p>
-      <p><a href="replay.html">Replay viewer</a></p>
-    </div>
+      <div id="options" popover role="group" aria-label="Options">
+        <label for="floor">Show</label>
+        <select id="floor">
+          <option value="3">All floors and roofs</option>
+          <option value="2">Up to the second floor</option>
+          <option value="1">Up to the first floor</option>
+          <option value="0">Ground floor only</option>
+        </select>
+        <div class="row"><label for="distance">View distance</label> <output id="distance-value" for="distance"></output></div>
+        <input id="distance" type="range" min="64" max="448" step="32" value="192" />
+        <label for="detail">Fine detail</label>
+        <select id="detail">
+          <option value="low">Only nearby</option>
+          <option value="middle">Medium</option>
+          <option value="high">Far (fast computers)</option>
+        </select>
+        <label class="check"><input id="people" type="checkbox" checked /> People and monsters</label>
+        <label class="check"><input id="names" type="checkbox" checked /> Their names</label>
+        <p class="mouse">
+          <b>Drag</b> to look around, <b>right-drag</b> to move, <b>scroll</b> to fly ahead, <b>click</b> to see what something is. Keys: <kbd>W</kbd>
+          <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> fly, <kbd>Q</kbd> <kbd>E</kbd> turn, <kbd>R</kbd> <kbd>F</kbd> up and down, <kbd>Shift</kbd> faster,
+          <kbd>/</kbd> search, <kbd>M</kbd> world map.
+        </p>
+        <p class="touch">
+          <b>Drag</b> to move, <b>pinch</b> to fly closer, <b>twist</b> two fingers to turn, slide two fingers <b>up or down</b> to tilt, <b>tap</b> to see what
+          something is.
+        </p>
+        <p class="credits">
+          The world, people and textures belong to Jagex, who did not make this page. Read with
+          <a href="https://github.com/MrGoodGuy2144/runescape-cache-studio">RuneScape Cache Studio</a>. Most NPC places come from the
+          <a href="https://runescape.wiki/">RuneScape Wiki</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a>).
+        </p>
+        <p><a href="replay.html">Replay viewer</a></p>
+      </div>
 
-    <section id="found" aria-live="polite" hidden>
-      <h2 id="found-name"></h2>
-      <p id="found-details"></p>
-      <button id="found-close" type="button" aria-label="Close">×</button>
-    </section>
-    <p id="location"><span id="place"></span> <span id="where"></span></p>
-    <p id="loading" role="status" hidden>Loading the area…</p>
-    <p id="message" role="status"></p>
-  </main>
+      <section id="found" aria-live="polite" hidden>
+        <h2 id="found-name">Found</h2>
+        <p id="found-details"></p>
+        <button id="found-close" type="button" aria-label="Close">×</button>
+      </section>
+      <p id="location"><span id="place"></span> <span id="where"></span></p>
+      <p id="loading" role="status" hidden>Loading the area…</p>
+      <p id="message" role="status"></p>
+    </main>
 
-  <dialog id="search" closedby="any" aria-labelledby="search-title">
-    <form id="search-form" role="search">
-      <h1 id="search-title">Search</h1>
-      <button type="button" class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
-      <label for="query">A town, dungeon, NPC, or coordinates such as 3222, 3218</label>
-      <input id="query" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus>
-      <p id="result-count" role="status"></p>
-    </form>
-    <ul id="results"></ul>
-  </dialog>
+    <dialog id="search" closedby="any" aria-labelledby="search-title">
+      <form id="search-form" role="search">
+        <h1 id="search-title">Search</h1>
+        <button type="button" class="close" aria-label="Close">×</button>
+        <label for="query">A town, dungeon, NPC, or coordinates such as 3222, 3218</label>
+        <input id="query" type="search" autocomplete="off" spellcheck="false" enterkeyhint="go" autofocus />
+        <p id="result-count" role="status"></p>
+      </form>
+      <ul id="results"></ul>
+    </dialog>
 
-  <dialog id="world" closedby="any" aria-labelledby="world-title">
-    <header>
-      <h1 id="world-title">World map</h1>
-      <span>Click where you want to go.</span>
-      <button id="map-out" type="button" aria-label="Zoom out">−</button>
-      <button id="map-in" type="button" aria-label="Zoom in">+</button>
-      <button type="button" class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
-    </header>
-    <canvas id="world-canvas" tabindex="0" autofocus aria-label="Map of the world. Arrow keys move it, plus and minus zoom, Enter goes to the middle."></canvas>
-  </dialog>
-  <noscript>This page needs JavaScript.</noscript>
-  <script type="module" src="./src/map/main.js"></script>
-</body>
+    <dialog id="world" closedby="any" aria-labelledby="world-title">
+      <header>
+        <h1 id="world-title">World map</h1>
+        <span>Click where you want to go.</span>
+        <button id="map-out" type="button" aria-label="Zoom out">−</button>
+        <button id="map-in" type="button" aria-label="Zoom in">+</button>
+        <button type="button" class="close" aria-label="Close">×</button>
+      </header>
+      <canvas
+        id="world-canvas"
+        tabindex="0"
+        autofocus
+        aria-label="Map of the world. Arrow keys move it, plus and minus zoom, Enter goes to the middle."
+      ></canvas>
+    </dialog>
+    <noscript>This page needs JavaScript.</noscript>
+    <script type="module" src="./src/map/main.ts"></script>
+  </body>
 </html>
