@@ -107,11 +107,15 @@ fn main() -> Result<()> {
     let cache = Cache::new(open_dir(&args.cache)?, live.clone());
     cache.download.store(args.live, Relaxed);
     let build = build_number(&cache, live.as_deref())?;
-    let store = args.store.join("made").join(&build);
-    std::fs::create_dir_all(&store)?;
-    forget_old_builds(&args.store.join("made"), &build);
-    let service = Arc::new(Service { baker: Baker::new(Arc::new(cache))?, store, build, busy: Default::default(), turns: Default::default() });
-    std::fs::write(args.store.join("made/info"), service.baker.info(&service.build)?)?;
+    let made = args.store.join("made");
+    let baker = Baker::new(Arc::new(cache))?;
+    // Before anything in the store changes.
+    if baker.squares().is_empty() {
+        bail!("there is no map in {}: is this the folder of a complete game?", args.cache.display());
+    }
+    let service = Arc::new(Service { baker, store: made.join(&build), build, busy: Default::default(), turns: Default::default() });
+    std::fs::create_dir_all(&service.store)?;
+    std::fs::write(made.join("info"), service.baker.info(&service.build)?)?;
 
     if let Some(what) = args.make {
         let t = Instant::now();
@@ -120,7 +124,9 @@ fn main() -> Result<()> {
         return Ok(());
     }
     if args.all {
-        return service.everything();
+        service.everything()?;
+        forget_old_builds(&made, &service.build);
+        return Ok(());
     }
     let server = Arc::new(Server::http(&args.listen).map_err(|e| anyhow!("{e}"))?);
     println!("build {} on http://{}", service.build, args.listen);
@@ -133,7 +139,8 @@ fn main() -> Result<()> {
             }
         });
     }
-    let (made, room) = (service.store.clone(), args.room);
+    // Worlds of older game versions stay until their room is needed.
+    let room = args.room;
     std::thread::spawn(move || loop {
         tidy(&made, room << 30).ok();
         std::thread::sleep(Duration::from_secs(60));
@@ -178,7 +185,7 @@ fn tidy(made: &Path, room: u64) -> Result<()> {
             let Ok(m) = f.metadata() else { continue };
             if m.is_dir() {
                 folders.push(f.path());
-            } else {
+            } else if f.file_name() != "info" {
                 // Map squares are the largest by far. The simple ones and all else stay longer.
                 files.push((!folder.ends_with("square"), m.modified()?, m.len(), f.path()));
             }
@@ -394,14 +401,27 @@ mod tests {
     fn keeps_to_its_room() {
         let dir = std::env::temp_dir().join(format!("rs3-assets-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("square")).unwrap();
-        for (i, name) in ["old", "square/1", "square/2"].iter().enumerate() {
+        for (i, name) in ["info", "old", "square/1", "square/2"].iter().enumerate() {
             let f = std::fs::File::create(dir.join(name)).unwrap();
             f.set_len(100).unwrap();
             f.set_modified(std::time::SystemTime::UNIX_EPOCH + Duration::from_secs(i as u64 * 100)).unwrap();
         }
         tidy(&dir, 200).unwrap();
         let left = |n: &str| dir.join(n).exists();
-        assert_eq!((left("old"), left("square/1"), left("square/2")), (true, false, true));
+        assert_eq!((left("info"), left("old"), left("square/1"), left("square/2")), (true, true, false, true));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn forgets_only_other_builds() {
+        let dir = std::env::temp_dir().join(format!("rs3-builds-{}", std::process::id()));
+        for build in ["old", "new"] {
+            std::fs::create_dir_all(dir.join(build)).unwrap();
+        }
+        std::fs::write(dir.join("info"), "{}").unwrap();
+        forget_old_builds(&dir, "new");
+        let left = |n: &str| dir.join(n).exists();
+        assert_eq!((left("info"), left("old"), left("new")), (true, false, true));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }
